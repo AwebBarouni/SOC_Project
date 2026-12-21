@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Healthcare - Plateforme Hopital Connecte</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">+</span>
+    <div>
+      <h1>Smart Healthcare</h1>
+      <p>Hopital connecte &amp; suivi de sante a domicile</p>
+    </div>
+  </div>
+  <nav>
+    <button class="tab active" data-tab="surveillance">Surveillance <small>gRPC</small></button>
+    <button class="tab" data-tab="dashboard">Tableau de bord <small>GraphQL</small></button>
+    <button class="tab" data-tab="rdv">Rendez-vous <small>REST</small></button>
+    <button class="tab" data-tab="cnam">Assurance CNAM <small>SOAP</small></button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============================================================ SURVEILLANCE -->
+  <section id="surveillance" class="panel active">
+    <div class="section-head">
+      <h2>Constantes vitales en temps reel</h2>
+      <span id="grpc-status" class="pill">connexion...</span>
+    </div>
+    <div id="vitals" class="vitals"></div>
+
+    <div class="section-head">
+      <h2>Workflows de prise en charge des alertes</h2>
+      <form id="simuler" class="inline">
+        <select name="patientId">
+          <option value="P001">P001 - Ahmed Ben Salah</option>
+          <option value="P002">P002 - Fatma Trabelsi</option>
+          <option value="P003">P003 - Mohamed Gharbi</option>
+          <option value="P004">P004 - Sarra Jlassi (droits expires)</option>
+        </select>
+        <select name="type">
+          <option>TACHYCARDIE</option><option>BRADYCARDIE</option>
+          <option>DETRESSE_RESPIRATOIRE</option><option>CHUTE</option>
+        </select>
+        <button type="submit" class="primary">Simuler une alerte</button>
+      </form>
+    </div>
+    <p class="hint">Chaque alerte (capteur IoT via gRPC, ou simulee) declenche : SOAP (droits CNAM) &rarr; REST (creneau d'urgence / ambulance) &rarr; SOAP (feuille de soins) &rarr; GraphQL (fiche d'intervention).</p>
+    <div id="workflows"></div>
+  </section>
+
+  <!-- ============================================================ DASHBOARD -->
+  <section id="dashboard" class="panel">
+    <div class="section-head">
+      <h2>Patients</h2>
+      <form id="filtres" class="inline">
+        <select name="service">
+          <option value="">Tous les services</option>
+          <option>Cardiologie</option><option>Pneumologie</option><option>Medecine generale</option>
+        </select>
+        <select name="niveauRisque">
+          <option value="">Tous les risques</option>
+          <option>FAIBLE</option><option>MOYEN</option><option>ELEVE</option><option>CRITIQUE</option>
+        </select>
+        <input name="pathologie" placeholder="Pathologie...">
+        <button type="submit">Filtrer</button>
+      </form>
+    </div>
+    <div class="split">
+      <div id="patients" class="list"></div>
+      <div id="fiche" class="card"><p class="muted">Selectionnez un patient pour afficher son dossier consolide.</p></div>
+    </div>
+    <details class="code">
+      <summary>Requete GraphQL envoyee</summary>
+      <pre id="gql-query"></pre>
+    </details>
+  </section>
+
+  <!-- ============================================================ RDV -->
+  <section id="rdv" class="panel">
+    <div class="section-head">
+      <h2>Portail patient</h2>
+      <select id="rdv-patient"></select>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Prendre un rendez-vous</h3>
+        <form id="form-rdv" class="stack">
+          <label>Date <input type="date" name="date" required></label>
+          <label>Creneau <select name="creneau" required></select></label>
+          <label>Medecin <input name="medecin" value="Dr. Mansour" required></label>
+          <label>Specialite <input name="specialite" value="Cardiologie" required></label>
+          <label>Motif <input name="motif" value="Consultation de controle" required></label>
+          <button class="primary" type="submit">Reserver</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Profil &amp; coordonnees</h3>
+        <form id="form-profil" class="stack">
+          <label>Telephone <input name="telephone"></label>
+          <label>Email <input name="email" type="email"></label>
+          <label>Adresse <input name="adresse"></label>
+          <button type="submit">Mettre a jour</button>
+        </form>
+        <h3>Ordonnances</h3>
+        <div id="prescriptions"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Rendez-vous</h3>
+      <div id="liste-rdv"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ CNAM -->
+  <section id="cnam" class="panel">
+    <div class="section-head"><h2>Dossier patient &amp; facturation assurance (CNAM)</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <form id="form-cnam" class="stack">
+          <label>Patient
+            <select name="patientId">
+              <option value="P001">P001 - Ahmed Ben Salah</option>
+              <option value="P002">P002 - Fatma Trabelsi</option>
+              <option value="P003">P003 - Mohamed Gharbi</option>
+              <option value="P004">P004 - Sarra Jlassi</option>
+            </select>
+          </label>
+          <label>Acte (lettre-cle)
+            <select name="codeActe">
+              <option value="C">C - Consultation generaliste</option>
+              <option value="CS">CS - Consultation specialiste</option>
+              <option value="V">V - Visite a domicile</option>
+              <option value="K">K - Acte technique</option>
+              <option value="URG">URG - Urgence</option>
+              <option value="AMB">AMB - Ambulance</option>
+            </select>
+          </label>
+          <label>Coefficient <input type="number" name="coefficient" value="1" min="1"></label>
+          <div class="row">
+            <button type="button" class="primary" data-op="verifierDroitsCNAM">Verifier les droits</button>
+            <button type="button" data-op="emettreFeuilleDeSoins">Emettre feuille de soins</button>
+            <button type="button" data-op="consulterHistorique">Historique</button>
+          </div>
+        </form>
+        <div id="cnam-resultat"></div>
+      </div>
+      <div class="card">
+        <h3>Message SOAP</h3>
+        <p class="muted small">Requete envoyee</p>
+        <pre id="soap-req" class="xml"></pre>
+        <p class="muted small">Reponse recue</p>
+        <pre id="soap-rep" class="xml"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Toutes les requetes passent par l'API Gateway (port 8888) &middot;
+  <a href="/swagger-ui.html" target="_blank">OpenAPI (REST)</a> &middot;
+  <a href="/ws/dossier?wsdl" target="_blank">WSDL (SOAP)</a> &middot;
+  <a href="/graphiql" target="_blank">GraphiQL</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8'?><definitions xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsp1_2="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://smarthealth.com/dossier" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="http://smarthealth.com/dossier" name="DossierPatientService">
+<types>
+<xs:schema xmlns:tns="http://smarthealth.com/dossier" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://smarthealth.com/dossier">
+
+<xs:element name="comparaisonGaranties" type="tns:comparaisonGaranties"/>
+
+<xs:element name="comparerGaranties" type="tns:comparerGaranties"/>
+
+<xs:element name="comparerGarantiesResponse" type="tns:comparerGarantiesResponse"/>
+
+<xs:element name="consulterHistorique" type="tns:consulterHistorique"/>
+
+<xs:element name="consulterHistoriqueResponse" type="tns:consulterHistoriqueResponse"/>
+
+<xs:element name="droitsCNAM" type="tns:droitsCNAM"/>
+
+<xs:element name="emettreFeuilleDeSoins" type="tns:emettreFeuilleDeSoins"/>
+
+<xs:element name="emettreFeuilleDeSoinsResponse" type="tns:emettreFeuilleDeSoinsResponse"/>
+
+<xs:element name="feuilleDeSoins" type="tns:feuilleDeSoins"/>
+
+<xs:element name="verifierDroitsCNAM" type="tns:verifierDroitsCNAM"/>
+
+<xs:element name="verifierDroitsCNAMResponse" type="tns:verifierDroitsCNAMResponse"/>
+
+<xs:complexType name="comparerGaranties">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="codeActeA" type="xs:string" minOccurs="0"/>
+<xs:element name="codeActeB" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="comparerGarantiesResponse">
+<xs:sequence>
+<xs:element name="comparaison" type="tns:comparaisonGaranties" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="comparaisonGaranties">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="simulationA" type="tns:feuilleDeSoins" minOccurs="0"/>
+<xs:element name="simulationB" type="tns:feuilleDeSoins" minOccurs="0"/>
+<xs:element name="differencePartPatient" type="xs:double"/>
+<xs:element name="conclusion" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="feuilleDeSoins">
+<xs:sequence>
+<xs:element name="numero" type="xs:string" minOccurs="0"/>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="codeActe" type="xs:string" minOccurs="0"/>
+<xs:element name="libelleActe" type="xs:string" minOccurs="0"/>
+<xs:element name="coefficient" type="xs:int"/>
+<xs:element name="montantTotal" type="xs:double"/>
+<xs:element name="tauxRemboursement" type="xs:int"/>
+<xs:element name="partCNAM" type="xs:double"/>
+<xs:element name="partPatient" type="xs:double"/>
+<xs:element name="dateEmission" type="xs:string" minOccurs="0"/>
+<xs:element name="signature" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="emettreFeuilleDeSoins">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="codeActe" type="xs:string" minOccurs="0"/>
+<xs:element name="coefficient" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="emettreFeuilleDeSoinsResponse">
+<xs:sequence>
+<xs:element name="feuille" type="tns:feuilleDeSoins" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consulterHistorique">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consulterHistoriqueResponse">
+<xs:sequence>
+<xs:element name="feuille" type="tns:feuilleDeSoins" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="verifierDroitsCNAM">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="codeActe" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="verifierDroitsCNAMResponse">
+<xs:sequence>
+<xs:element name="droits" type="tns:droitsCNAM" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="droitsCNAM">
+<xs:sequence>
+<xs:element name="patientId" type="xs:string" minOccurs="0"/>
+<xs:element name="nomComplet" type="xs:string" minOccurs="0"/>
+<xs:element name="matriculeCNAM" type="xs:string" minOccurs="0"/>
+<xs:element name="filiere" type="xs:string" minOccurs="0"/>
+<xs:element name="couvert" type="xs:boolean"/>
+<xs:element name="codeActe" type="xs:string" minOccurs="0"/>
+<xs:element name="tauxRemboursement" type="xs:int"/>
+<xs:element name="message" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>
+</types>
+<message name="emettreFeuilleDeSoins">
+<part name="parameters" element="tns:emettreFeuilleDeSoins"/>
+</message>
+<message name="emettreFeuilleDeSoinsResponse">
+<part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/>
+</message>
+<message name="consulterHistorique">
+<part name="parameters" element="tns:consulterHistorique"/>
+</message>
+<message name="consulterHistoriqueResponse">
+<part name="parameters" element="tns:consulterHistoriqueResponse"/>
+</message>
+<message name="verifierDroitsCNAM">
+<part name="parameters" element="tns:verifierDroitsCNAM"/>
+</message>
+<message name="verifierDroitsCNAMResponse">
+<part name="parameters" element="tns:verifierDroitsCNAMResponse"/>
+</message>
+<message name="comparerGaranties">
+<part name="parameters" element="tns:comparerGaranties"/>
+</message>
+<message name="comparerGarantiesResponse">
+<part name="parameters" element="tns:comparerGarantiesResponse"/>
+</message>
+<portType name="DossierPatientService">
+<operation name="emettreFeuilleDeSoins">
+<input wsam:Action="http://smarthealth.com/dossier/DossierPatientService/emettreFeuilleDeSoinsRequest" message="tns:emettreFeuilleDeSoins"/>
+<output wsam:Action="http://smarthealth.com/dossier/DossierPatientService/emettreFeuilleDeSoinsResponse" message="tns:emettreFeuilleDeSoinsResponse"/>
+</operation>
+<operation name="consulterHistorique">
+<input wsam:Action="http://smarthealth.com/dossier/DossierPatientService/consulterHistoriqueRequest" message="tns:consulterHistorique"/>
+<output wsam:Action="http://smarthealth.com/dossier/DossierPatientService/consulterHistoriqueResponse" message="tns:consulterHistoriqueResponse"/>
+</operation>
+<operation name="verifierDroitsCNAM">
+<input wsam:Action="http://smarthealth.com/dossier/DossierPatientService/verifierDroitsCNAMRequest" message="tns:verifierDroitsCNAM"/>
+<output wsam:Action="http://smarthealth.com/dossier/DossierPatientService/verifierDroitsCNAMResponse" message="tns:verifierDroitsCNAMResponse"/>
+</operation>
+<operation name="comparerGaranties">
+<input wsam:Action="http://smarthealth.com/dossier/DossierPatientService/comparerGarantiesRequest" message="tns:comparerGaranties"/>
+<output wsam:Action="http://smarthealth.com/dossier/DossierPatientService/comparerGarantiesResponse" message="tns:comparerGarantiesResponse"/>
+</operation>
+</portType>
+<binding name="DossierPatientServicePortBinding" type="tns:DossierPatientService">
+<soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="emettreFeuilleDeSoins">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="consulterHistorique">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="verifierDroitsCNAM">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="comparerGaranties">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+</binding>
+<service name="DossierPatientService">
+<port name="DossierPatientServicePort" binding="tns:DossierPatientServicePortBinding">
+<soap:address location="http://localhost:8091/ws/dossier"/>
+</port>
+</service>
+</definitions>

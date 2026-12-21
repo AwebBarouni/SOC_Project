@@ -1,0 +1,87 @@
+# Tableau de bord medical - schema SDL
+
+type Query {
+    "Un patient avec tout son dossier (on choisit les champs voulus)"
+    patient(id: ID!): Patient
+    "Filtrage dynamique : tous les filtres sont optionnels"
+    patients(service: String, pathologie: String, niveauRisque: NiveauRisque): [Patient!]!
+    "Fiches d'intervention d'urgence (les plus recentes d'abord)"
+    interventions(limit: Int = 20): [Intervention!]!
+}
+
+type Mutation {
+    "Appelee par l'orchestrateur a la fin du workflow d'urgence"
+    creerIntervention(input: InterventionInput!): Intervention!
+    "Enregistrer de nouvelles constantes vitales"
+    ajouterConstantes(patientId: ID!, frequenceCardiaque: Int!, spo2: Int!, temperature: Float!): ConstanteVitale!
+}
+
+enum NiveauRisque { FAIBLE MOYEN ELEVE CRITIQUE }
+
+type Patient {
+    id: ID!
+    nom: String!
+    prenom: String!
+    age: Int!
+    service: String!
+    pathologie: String!
+    niveauRisque: NiveauRisque!
+    derniereConstante: ConstanteVitale
+    constantes(derniers: Int = 5): [ConstanteVitale!]!
+    alertes(derniers: Int = 5): [Alerte!]!
+    traitements: [Traitement!]!
+    historiqueSoins(limit: Int = 10): [Soin!]!
+    interventions: [Intervention!]!
+}
+
+type ConstanteVitale {
+    frequenceCardiaque: Int!
+    spo2: Int!
+    temperature: Float!
+    horodatage: String!
+}
+
+type Alerte {
+    type: String!
+    gravite: String!
+    message: String!
+    horodatage: String!
+}
+
+type Traitement {
+    medicament: String!
+    posologie: String!
+    depuis: String!
+}
+
+type Soin {
+    date: String!
+    acte: String!
+    description: String!
+}
+
+type Intervention {
+    id: ID!
+    patient: Patient
+    typeAlerte: String!
+    gravite: String!
+    message: String
+    couvertCNAM: Boolean!
+    tauxRemboursement: Int!
+    numeroFeuilleSoins: String
+    rendezVousId: String
+    ambulance: Boolean!
+    horodatage: String!
+}
+
+input InterventionInput {
+    patientId: ID!
+    typeAlerte: String!
+    gravite: String!
+    message: String
+    couvertCNAM: Boolean!
+    tauxRemboursement: Int!
+    numeroFeuilleSoins: String
+    rendezVousId: String
+    ambulance: Boolean!
+}

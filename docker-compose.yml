@@ -1,0 +1,82 @@
+# Lancer toute la plateforme :  docker compose up --build -d
+# Puis ouvrir http://localhost:8888
+# Arreter :                    docker compose down
+#
+# Chaque service a un healthcheck (le port repond) : l'orchestrateur et la
+# Gateway attendent que les services dont ils dependent soient vraiment prets.
+
+x-healthcheck: &health
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 10s
+
+services:
+
+  soap-dossier:
+    build: ./soap-dossier-service
+    ports: ["8091:8091"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8091"]
+
+  rest-rdv:
+    build: ./rest-rdv-service
+    ports: ["8092:8092"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8092"]
+
+  graphql-dashboard:
+    build: ./graphql-dashboard-service
+    ports: ["8093:8093"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8093"]
+
+  grpc-telemetry:
+    build: ./grpc-telemetry-service
+    ports: ["9090:9090"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/9090"]
+
+  iot-sensors:
+    build: ./iot-sensor-simulator
+    environment:
+      TELEMETRIE_HOST: grpc-telemetry
+      TELEMETRIE_PORT: "9090"
+    depends_on:
+      grpc-telemetry: { condition: service_healthy }
+
+  orchestrator:
+    build: ./orchestrator-service
+    ports: ["8094:8094"]
+    environment:
+      SOAP_URL: http://soap-dossier:8091/ws/dossier
+      REST_URL: http://rest-rdv:8092
+      GRAPHQL_URL: http://graphql-dashboard:8093/graphql
+      TELEMETRIE_HOST: grpc-telemetry
+      TELEMETRIE_PORT: "9090"
+    depends_on:
+      soap-dossier:      { condition: service_healthy }
+      rest-rdv:          { condition: service_healthy }
+      graphql-dashboard: { condition: service_healthy }
+      grpc-telemetry:    { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/8094"]
+
+  api-gateway:
+    build: ./api-gateway
+    ports: ["8888:8888"]
+    environment:
+      SOAP_BASE: http://soap-dossier:8091
+      REST_BASE: http://rest-rdv:8092
+      GRAPHQL_BASE: http://graphql-dashboard:8093
+      ORCH_BASE: http://orchestrator:8094
+    depends_on:
+      soap-dossier:      { condition: service_healthy }
+      rest-rdv:          { condition: service_healthy }
+      graphql-dashboard: { condition: service_healthy }
+      orchestrator:      { condition: service_healthy }

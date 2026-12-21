@@ -1,0 +1,255 @@
+PROJET SMART HEALTHCARE - HOW TO TEST
+====================================
+
+7 microservices. Everything goes through the API Gateway: http://localhost:8888
+
+  Service                    Protocol      Port   Direct URL
+  soap-dossier-service       SOAP          8091   http://localhost:8091/ws/dossier?wsdl
+  rest-rdv-service           REST/OpenAPI  8092   http://localhost:8092/swagger-ui.html
+  graphql-dashboard-service  GraphQL       8093   http://localhost:8093/graphiql
+  grpc-telemetry-service     gRPC          9090   localhost:9090 (BloomRPC)
+  iot-sensor-simulator       gRPC client   -      (4 virtual sensors P001..P004)
+  orchestrator-service       REST          8094   (calls the 4 services)
+  api-gateway                Gateway + web 8888   http://localhost:8888
+
+Demo patients:
+  P001 Ahmed Ben Salah   CNAM 80 %  (filiere publique)
+  P002 Fatma Trabelsi    CNAM 100 % (APCI - affection lourde)
+  P003 Mohamed Gharbi    CNAM 50 %  (remboursement)
+  P004 Sarra Jlassi      droits expires (0 %)
+
+The workflow (Partie A), when a sensor detects a critical value:
+  1. gRPC    : sensor sends measures -> telemetry detects threshold -> alert to orchestrator
+  2. SOAP    : verifierDroitsCNAM (covered? rate?)
+  3. REST    : POST /api/rendezvous/urgence (emergency slot + ambulance)
+  4. SOAP    : emettreFeuilleDeSoins (CNAM part / patient part)
+  5. GraphQL : mutation creerIntervention (visible on the doctor's dashboard)
+
+Alert thresholds: heart rate > 140 or < 40, SpO2 < 90 %, fall detected,
+temperature > 39.5 C. The same alert for the same patient is sent at most
+once per 60 seconds.
+
+
+=====================================================================
+STEP 1 - Start everything
+=====================================================================
+
+OPTION A - Without Docker (recommended)
+---------------------------------------
+cd C:\Users\MSI\Desktop\soc\Projet_SmartHealthcare
+.\start-local.ps1
+
+- It first compiles the 7 services (takes 1-2 min), then opens 7 PowerShell
+  windows, one per service (window title = service name). Don't close them.
+- Wait ~30 seconds after the last window opens, then go to step 2.
+
+If you get "running scripts is disabled on this system", use instead:
+powershell -ExecutionPolicy Bypass -File .\start-local.ps1
+
+OPTION B - With Docker (Docker Desktop must be running)
+-------------------------------------------------------
+cd C:\Users\MSI\Desktop\soc\Projet_SmartHealthcare
+docker compose up --build -d --wait
+
+-d = runs in the background, --wait = returns only when the services are healthy
+(first time is long: it downloads the Maven/Java images and the dependencies).
+Check:  docker compose ps        -> 7 containers, "healthy"
+Logs :  docker compose logs -f orchestrator     (Ctrl+C to quit the logs)
+Do NOT run Option A and B at the same time (same ports).
+
+
+=====================================================================
+STEP 2 - The web client (the easiest demo)
+=====================================================================
+Open: http://localhost:8888
+
+It has 4 tabs, one per protocol:
+
+--- Tab 1 "Surveillance" (gRPC) ---
+- The vital signs of P001..P004 refresh by themselves (sent by the sensors
+  via gRPC streaming). The status pill should say connected.
+- In "Workflows de prise en charge des alertes": choose a patient (e.g. P001),
+  a type (e.g. TACHYCARDIE), click "Simuler une alerte".
+  => a workflow appears with its 5 steps, all green:
+     1 Web     Alerte simulee
+     2 SOAP    Verification des droits CNAM  -> "Droits ouverts - prise en charge a 80 %"
+     3 REST    Reservation d'un creneau d'urgence -> "RDV #.. - ambulance envoyee"
+     4 SOAP    Emission de la feuille de soins -> "FS-2026-.... : total 150.0 TND,
+               CNAM 120.0 TND, patient 30.0 TND"
+     5 GraphQL Fiche d'intervention -> "Ahmed Ben Salah passe en risque CRITIQUE"
+- Try again with P004 (droits expires): step 2 says not covered and the
+  patient pays 100 %.
+- Leave the page open a few minutes: sometimes a sensor sends a critical value
+  by itself and a workflow appears with source "gRPC" (automatic, no click).
+
+--- Tab 2 "Tableau de bord" (GraphQL) ---
+- Use the filters (service / pathologie / niveau de risque), click "Filtrer".
+- Click a patient: the consolidated record appears (constants, alerts,
+  treatments, history, interventions).
+- The GraphQL query that was sent is shown on the page.
+
+--- Tab 3 "Rendez-vous" (REST) ---
+- Choose a patient at the top.
+- "Prendre un rendez-vous": fill the form, click "Reserver" -> appears in the list.
+- "Profil & coordonnees": change the phone/email, click "Mettre a jour".
+- "Ordonnances": the patient's prescriptions.
+
+--- Tab 4 "Assurance CNAM" (SOAP) ---
+- Choose a patient and an acte, then click:
+  "Verifier les droits", "Emettre feuille de soins", "Historique".
+- The real SOAP request and SOAP response (XML) are shown on the right.
+
+
+=====================================================================
+STEP 3 - Test each service with its own tool
+=====================================================================
+
+--- 3.1 SOAP with SoapUI ---
+File > New SOAP Project
+Initial WSDL : http://localhost:8888/ws/dossier?wsdl
+Operations (open Request 1, replace the ?, click the green arrow):
+
+  verifierDroitsCNAM     patientId = P001   codeActe = URG
+  => couvert true, tauxRemboursement 80, "Droits ouverts - prise en charge a 80 %"
+
+  emettreFeuilleDeSoins  patientId = P003   codeActe = CS   coefficient = 1
+  => montantTotal 60.0, tauxRemboursement 50, partCNAM 30.0, partPatient 30.0,
+     numero FS-2026-xxxx, signature CERT-xxxx
+
+  consulterHistorique    patientId = P002
+  => the list of feuilles de soins of P002
+
+  comparerGaranties      patientId = P001   codeActeA = C   codeActeB = CS
+  => differencePartPatient -3.0, "C coute moins cher au patient"
+
+  Also try: verifierDroitsCNAM with P004 (droits expires) and with P999
+  (patient inconnu).
+
+Codes actes: C (consultation 45), CS (specialiste 60), V (visite 60),
+             K (acte technique 3.5 x coefficient), URG (urgence 120), AMB (ambulance 150)
+
+--- 3.2 REST with Swagger UI (or Postman) ---
+Open: http://localhost:8888/swagger-ui.html
+Click an endpoint > "Try it out" > fill > "Execute".
+
+  GET  /api/patients                      -> the 4 patients
+  GET  /api/patients/P001                 -> profile of P001
+  GET  /api/patients/P001/prescriptions   -> Amlodipine 5 mg ...
+  GET  /api/patients/P001/rendezvous      -> appointments of P001
+  GET  /api/creneaux?date=2026-12-10      -> free slots 08:00 .. 16:30
+  POST /api/rendezvous   body:
+       {"patientId":"P001","medecin":"Dr Mansour","specialite":"Cardiologie",
+        "dateHeure":"2026-12-10T10:00:00","motif":"Controle"}
+       -> 201 Created, statut PLANIFIE
+       (then GET /api/creneaux?date=2026-12-10 : 10:00 is no longer free)
+  PUT  /api/rendezvous/{id}  body: {"motif":"Controle tension"}  -> statut MODIFIE
+  DELETE /api/rendezvous/{id}              -> statut ANNULE
+  POST /api/rendezvous  with "patientId":"P999"  -> 400 Patient inconnu
+  POST /api/rendezvous/urgence  body:
+       {"patientId":"P002","motif":"Test urgence","ambulance":true}
+       -> statut URGENCE, next quarter hour, ambulanceEnvoyee true
+
+OpenAPI contract (JSON): http://localhost:8888/v3/api-docs
+
+--- 3.3 GraphQL with GraphiQL ---
+Open: http://localhost:8888/graphiql   (paste, click Run)
+
+A) One patient, choosing only the fields we want:
+	
+
+B) Dynamic filters (all optional):
+query {
+  patients(niveauRisque: CRITIQUE) {
+    id
+    nom
+    service
+    pathologie
+  }
+}
+(also try: patients(service: "Cardiologie")  or  patients without arguments)
+
+C) Interventions created by the workflow (after step 2 "Simuler une alerte"):
+query {
+  interventions(limit: 5) {
+    id
+    typeAlerte
+    gravite
+    couvertCNAM
+    tauxRemboursement
+    numeroFeuilleSoins
+    rendezVousId
+    ambulance
+    patient { nom prenom }
+  }
+}
+
+D) Mutation:
+mutation {
+  ajouterConstantes(patientId: "P002", frequenceCardiaque: 88, spo2: 97, temperature: 37.2) {
+    frequenceCardiaque
+    spo2
+    temperature
+    horodatage
+  }
+}
+=> then query A with id "P002": derniereConstante = 88 / 97 / 37.2
+
+--- 3.4 gRPC with BloomRPC ---
+1. Click "+" (Import protos) > choose
+   C:\Users\MSI\Desktop\soc\Projet_SmartHealthcare\docs\telemetrie.proto
+2. Address at the top: localhost:9090
+
+  DernieresMesures (UNARY)
+    request: {}  -> Play
+    => last measure of P001, P002, P003, P004
+
+  SurveillerAlertes (SERVER STREAMING)
+    request: {"abonne": "bloomrpc"}  -> Play
+    => stays open; each time a sensor sends a critical value an alert appears
+    (it can take a while: the sensors are random). Make it happen now with
+    EnvoyerMesures below, in a second BloomRPC tab.
+
+  EnvoyerMesures (CLIENT STREAMING) - act as a sensor
+    Play, then paste and "Push Data":
+      {"patientId": "P003", "frequenceCardiaque": 80, "spo2": 97, "temperature": 37.0}
+    then a critical one, "Push Data":
+      {"patientId": "P003", "frequenceCardiaque": 165, "spo2": 96, "temperature": 37.0}
+    then "Commit Stream"
+    => {"nombreMesures": 2, "nombreAlertes": 1}
+    => a TACHYCARDIE alert for P003 appears in SurveillerAlertes, and the
+       orchestrator runs the full workflow by itself: check the web client,
+       tab Surveillance (new workflow, source gRPC).
+    (Same patient + same alert type is ignored for 60 s: wait, or change
+     the patient / the type, e.g. "spo2": 85 or "chuteDetectee": true)
+
+
+=====================================================================
+STEP 4 - Show the workflow history (orchestrator)
+=====================================================================
+Browser: http://localhost:8888/api/workflows
+=> JSON list of all workflows with their 5 steps ("source": "manuel" or "gRPC")
+
+
+=====================================================================
+STEP 5 - Stop everything
+=====================================================================
+Option A (without Docker):
+  .\stop-local.ps1
+  (or: powershell -ExecutionPolicy Bypass -File .\stop-local.ps1)
+  then close the 7 windows.
+
+Option B (Docker):
+  docker compose down
+
+
+TROUBLESHOOTING
+---------------
+- Web page OK but a tab shows errors: one service is not started yet. Wait
+  30 s and refresh. Check its window for an error.
+- "Port ... already in use": something is still running -> run .\stop-local.ps1
+  and start again.
+- Surveillance tab says "not connected": grpc-telemetry-service or
+  orchestrator-service is not running.
+- BloomRPC "14 UNAVAILABLE": grpc-telemetry-service is not running, or the
+  address is not localhost:9090.
+- All data is in memory: restarting resets patients, appointments, workflows.

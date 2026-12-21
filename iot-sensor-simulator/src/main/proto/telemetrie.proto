@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package telemetrie;
+
+option java_package = "com.smarthealth.grpc";
+option java_multiple_files = true;
+
+// Service de telemetrie medicale temps reel
+service TelemetrieService {
+  // CLIENT STREAMING : un capteur IoT envoie ses mesures en continu
+  rpc EnvoyerMesures (stream Mesure) returns (ResumeEnvoi);
+
+  // SERVER STREAMING : la centrale (orchestrateur) s'abonne aux alertes prioritaires
+  rpc SurveillerAlertes (Abonnement) returns (stream Alerte);
+
+  // UNARY : derniere mesure connue de chaque patient
+  rpc DernieresMesures (Vide) returns (ListeMesures);
+}
+
+message Mesure {
+  string patientId          = 1;
+  int32  frequenceCardiaque = 2;   // battements / minute
+  int32  spo2               = 3;   // saturation en oxygene (%)
+  double temperature        = 4;   // degres C
+  bool   chuteDetectee      = 5;   // accelerometre
+  int64  horodatage         = 6;   // epoch millis
+}
+
+message ResumeEnvoi {
+  int32 nombreMesures = 1;
+  int32 nombreAlertes = 2;
+}
+
+message Abonnement {
+  string abonne = 1;               // nom de l'abonne (ex : "orchestrateur")
+}
+
+enum Gravite {
+  INFO     = 0;
+  ELEVEE   = 1;
+  CRITIQUE = 2;
+}
+
+message Alerte {
+  string  id         = 1;
+  string  patientId  = 2;
+  string  type       = 3;          // TACHYCARDIE, BRADYCARDIE, DETRESSE_RESPIRATOIRE, CHUTE, FIEVRE
+  Gravite gravite    = 4;
+  string  message    = 5;
+  Mesure  mesure     = 6;
+  int64   horodatage = 7;
+}
+
+message Vide {}
+
+message ListeMesures {
+  repeated Mesure mesures = 1;
+}

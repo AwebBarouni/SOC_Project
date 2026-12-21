@@ -1,0 +1,516 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Portail Patient & Rendez-vous",
+        "description": "Service REST du projet Smart Healthcare : patients, rendez-vous, creneaux, ordonnances",
+        "version": "1.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8092",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Rendez-vous",
+            "description": "Creneaux disponibles et CRUD des rendez-vous"
+        },
+        {
+            "name": "Patients",
+            "description": "Profil patient, historique des ordonnances et des rendez-vous"
+        }
+    ],
+    "paths": {
+        "/api/rendezvous/{id}": {
+            "get": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Consulter un rendez-vous",
+                "operationId": "consulter",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RendezVous"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Modifier un rendez-vous (date, medecin, motif...)",
+                "operationId": "modifier",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RendezVous"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RendezVous"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Annuler un rendez-vous",
+                "operationId": "annuler",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RendezVous"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patients/{id}": {
+            "get": {
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Consulter le profil d'un patient",
+                "operationId": "consulter_1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Mettre a jour le profil / les coordonnees du patient",
+                "operationId": "mettreAJour",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Patient"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/rendezvous": {
+            "get": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Lister tous les rendez-vous",
+                "operationId": "lister",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RendezVous"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Prendre un rendez-vous",
+                "operationId": "creer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RendezVous"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RendezVous"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/rendezvous/urgence": {
+            "post": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Reserver immediatement un creneau d'urgence (et envoyer une ambulance si demande)",
+                "operationId": "urgence",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DemandeUrgence"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RendezVous"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patients": {
+            "get": {
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Lister les patients",
+                "operationId": "lister_1",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Patient"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patients/{id}/rendezvous": {
+            "get": {
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Rendez-vous du patient",
+                "operationId": "rendezVous",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RendezVous"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/patients/{id}/prescriptions": {
+            "get": {
+                "tags": [
+                    "Patients"
+                ],
+                "summary": "Historique des prescriptions / ordonnances du patient",
+                "operationId": "prescriptions",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Prescription"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/creneaux": {
+            "get": {
+                "tags": [
+                    "Rendez-vous"
+                ],
+                "summary": "Creneaux libres d'une journee (08h00-17h00, toutes les 30 min)",
+                "operationId": "creneauxLibres",
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "RendezVous": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "patientId": {
+                        "type": "string"
+                    },
+                    "medecin": {
+                        "type": "string"
+                    },
+                    "specialite": {
+                        "type": "string"
+                    },
+                    "dateHeure": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "motif": {
+                        "type": "string"
+                    },
+                    "statut": {
+                        "type": "string",
+                        "enum": [
+                            "PLANIFIE",
+                            "MODIFIE",
+                            "ANNULE",
+                            "URGENCE"
+                        ]
+                    },
+                    "ambulanceEnvoyee": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "Patient": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "nom": {
+                        "type": "string"
+                    },
+                    "prenom": {
+                        "type": "string"
+                    },
+                    "cin": {
+                        "type": "string"
+                    },
+                    "telephone": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": "string"
+                    }
+                }
+            },
+            "DemandeUrgence": {
+                "type": "object",
+                "properties": {
+                    "patientId": {
+                        "type": "string"
+                    },
+                    "motif": {
+                        "type": "string"
+                    },
+                    "ambulance": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "Prescription": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "patientId": {
+                        "type": "string"
+                    },
+                    "medecin": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "medicament": {
+                        "type": "string"
+                    },
+                    "posologie": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}
