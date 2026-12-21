@@ -18,6 +18,11 @@
 
 ---
 
+> 🎤 **La présentation du projet** (13 slides, environ 13 minutes) :
+> [📄 version PDF](presentation/Smart_Healthcare_Presentation.pdf) ·
+> [🖥️ version HTML](presentation/index.html), à télécharger puis ouvrir dans un navigateur
+> (← → pour naviguer, **N** pour les notes de l'orateur, **F** pour le plein écran)
+
 ## 💡 L'idée
 
 Un capteur porté par un patient remarque que son cœur bat à 165 battements par minute.
@@ -193,6 +198,7 @@ Toutes les URLs de l'orchestrateur sont aussi accessibles, par exemple
 ├── iot-sensor-simulator/        # 4 capteurs virtuels
 ├── orchestrator-service/        # le workflow d'urgence
 ├── docs/                        # WSDL, OpenAPI, SDL, .proto
+├── presentation/                # les slides de la soutenance (HTML + PDF)
 ├── docker-compose.yml
 ├── start-local.ps1 / stop-local.ps1
 └── TEST_PROJET_STEPS.txt        # le guide de test complet, étape par étape

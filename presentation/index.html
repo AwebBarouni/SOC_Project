@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Healthcare – Présentation du projet SOC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --navy: #0F2438;
+  --paper: #F5F8F7;
+  --card: #FCFDFC;
+  --line: #D5E0DD;
+  --teal: #0B7268;
+  --teal-soft: #DDF1EE;
+  --coral: #B4492A;
+  --coral-soft: #FBE7DF;
+  --body: #46525F;
+  --mint: #BFE3DC;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--navy); }
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+section.dark { background: var(--navy); color: var(--paper); }
+
+/* ---------- type scale : 112 / 64 / 40 / 30 / 24 ---------- */
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin: 0; }
+.dark .eyebrow { color: #5FD3C3; }
+h1 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 112px; font-weight: 700; line-height: 1.02; margin: 0; letter-spacing: -2px; }
+h2 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.08; margin: 16px 0 0 0; color: var(--navy); }
+.dark h2 { color: var(--paper); }
+h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; line-height: 1.15; margin: 0; color: var(--navy); }
+.lead { font-size: 30px; line-height: 1.45; color: var(--body); margin: 24px 0 0 0; }
+.dark .lead { color: var(--mint); }
+.small { font-size: 24px; line-height: 1.45; color: var(--body); margin: 0; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+/* ---------- cover ---------- */
+.cover { justify-content: space-between; }
+.cover .title-block { display: flex; flex-direction: column; gap: 32px; }
+.cover .proto-row { display: flex; gap: 16px; }
+.tag { font-size: 24px; font-weight: 600; padding: 10px 24px; border-radius: 999px; margin: 0; background: #1C3A52; color: var(--paper); }
+.cover .meta { display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #2C4A62; padding-top: 32px; }
+.cover .meta p { font-size: 26px; line-height: 1.5; color: var(--mint); margin: 0; }
+
+/* ---------- generic cards ---------- */
+.grid { display: grid; gap: 24px; margin-top: 56px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 36px; display: flex; flex-direction: column; gap: 16px; }
+.card .small { font-size: 26px; }
+.card .big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 48px; font-weight: 700; color: var(--teal); margin: 0; line-height: 1.05; }
+
+/* ---------- service slides ---------- */
+.svc { display: grid; grid-template-columns: 640px 1fr; gap: 72px; flex: 1; }
+.svc-left { display: flex; flex-direction: column; }
+.svc-left .facts { display: flex; flex-direction: column; gap: 12px; margin-top: 40px; }
+.fact { font-size: 26px; margin: 0; color: var(--body); }
+.fact b { color: var(--navy); }
+.why { margin-top: auto; background: var(--teal-soft); border-radius: 16px; padding: 28px 32px; }
+.why p { font-size: 26px; line-height: 1.45; margin: 0; color: var(--navy); }
+.ops { display: flex; flex-direction: column; justify-content: center; }
+.op { border-top: 2px solid var(--line); padding: 26px 0; display: flex; flex-direction: column; gap: 6px; }
+.op-last { border-bottom: 2px solid var(--line); }
+.op .name { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 28px; font-weight: 600; color: var(--teal); margin: 0; }
+.op .desc { font-size: 26px; line-height: 1.4; color: var(--body); margin: 0; }
+
+.code { background: var(--navy); border-radius: 16px; padding: 32px 36px; display: flex; flex-direction: column; }
+.code p { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.55; color: var(--mint); margin: 0; }
+.code .kw { color: #5FD3C3; }
+.code .i1 { padding-left: 40px; }
+.code .i2 { padding-left: 80px; }
+.code-cap { font-size: 24px; color: var(--body); margin: 16px 0 24px 0; }
+
+/* ---------- architecture ---------- */
+.arch { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 40px; }
+.bar { width: 1664px; box-sizing: border-box; border-radius: 16px; padding: 22px 32px; display: flex; justify-content: space-between; align-items: center; }
+.bar p { margin: 0; font-size: 28px; }
+.bar .label { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 600; font-size: 32px; }
+.bar-client { background: var(--teal-soft); color: var(--navy); }
+.bar-gw { background: var(--navy); color: var(--paper); }
+.bar-gw .label { color: var(--paper); }
+.down { width: 28px; height: 44px; background: var(--teal); }
+.svc-row { width: 1664px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.node { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+.node .proto { font-size: 24px; font-weight: 600; color: var(--teal); margin: 0; letter-spacing: 1px; }
+.node .nm { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 600; margin: 0; color: var(--navy); line-height: 1.15; }
+.node .port { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--body); margin: 0; }
+.node-orch { background: var(--coral-soft); border-color: #E9B8A5; }
+.node-orch .proto { color: var(--coral); }
+.iot-row { width: 1664px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.iot { grid-column: 5; background: var(--card); border: 2px dashed var(--teal); border-radius: 16px; padding: 18px 24px; }
+.iot p { margin: 0; font-size: 24px; color: var(--navy); }
+.arch-note { grid-column: 1 / 5; align-self: center; font-size: 24px; color: var(--body); margin: 0; }
+
+/* ---------- workflow ---------- */
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-top: 56px; }
+.step { background: var(--card); border: 2px solid var(--line); border-top: 8px solid var(--teal); border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; gap: 14px; }
+.step .n { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 56px; font-weight: 700; color: var(--teal); margin: 0; line-height: 1; }
+.step .p { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--coral); margin: 0; }
+.step h3 { font-size: 30px; }
+.step .small { font-size: 24px; }
+.result { margin-top: 40px; background: var(--navy); border-radius: 16px; padding: 28px 36px; display: flex; justify-content: space-between; align-items: center; }
+.result p { margin: 0; font-size: 26px; color: var(--paper); }
+.result .ok { color: #5FD3C3; font-weight: 600; }
+
+.tabc { padding: 28px 30px; gap: 10px; }
+.tabc .proto { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--teal); margin: 0; }
+.tabc h3 { font-size: 32px; }
+.tabc .small { font-size: 24px; }
+.cmd { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; color: var(--mint); background: var(--navy); border-radius: 12px; padding: 18px 24px; margin: 0; }
+.list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding-left: 36px; }
+.list li { font-size: 26px; line-height: 1.4; color: var(--body); }
+
+/* ---------- tables ---------- */
+.tbl { margin-top: 48px; width: 1664px; font-size: 26px; color: var(--navy); }
+.tbl th { color: var(--teal); text-align: left; }
+
+/* ---------- demo ---------- */
+.demo-list { display: flex; flex-direction: column; margin-top: 48px; }
+.drow { display: grid; grid-template-columns: 120px 320px 1fr 150px; align-items: center; border-top: 2px solid #2C4A62; padding: 22px 0; }
+.drow-last { border-bottom: 2px solid #2C4A62; }
+.drow .k { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 44px; font-weight: 700; color: #5FD3C3; margin: 0; }
+.drow .w { font-size: 26px; font-weight: 600; color: var(--paper); margin: 0; }
+.drow .d { font-size: 26px; color: var(--mint); margin: 0; }
+.drow .t { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--mint); margin: 0; text-align: right; }
+
+/* ---------- closing ---------- */
+.merci { justify-content: center; align-items: flex-start; }
+.merci .lead { max-width: 1200px; }
+
+/* ---------- motion ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 520ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+
+/* ---------- standalone viewer ---------- */
+html, body { margin: 0; height: 100%; background: #0a1826; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; display: none; }
+#stage > section.active { display: flex; }
+section aside { display: none; }
+.down { clip-path: polygon(30% 0, 70% 0, 70% 55%, 100% 55%, 50% 100%, 0 55%, 30% 55%); width: 44px; }
+.tbl { border-collapse: collapse; }
+.tbl th, .tbl td { padding: 16px 20px; border-bottom: 2px solid var(--line); }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center;
+        padding: 8px 16px; font: 14px Inter, Arial, sans-serif; color: #9fb7c4; opacity: 0; transition: opacity .3s; }
+body:hover #bar { opacity: 1; }
+#bar button { background: #1C3A52; color: #F5F8F7; border: 0; border-radius: 6px; padding: 6px 12px; margin-left: 6px; cursor: pointer; font: inherit; }
+#notes { position: fixed; left: 0; right: 0; bottom: 40px; max-height: 32vh; overflow: auto; display: none;
+          background: rgba(15,36,56,.96); color: #F5F8F7; font: 18px/1.5 Inter, Arial, sans-serif; padding: 18px 28px; border-top: 3px solid #0B7268; }
+#notes.show { display: block; }
+#progress { position: fixed; left: 0; top: 0; height: 4px; background: #0B7268; transition: width .3s; }
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  #stage { position: static; transform: none !important; width: auto; height: auto; }
+  #stage > section { position: relative; display: flex !important; break-after: page; }
+  #bar, #notes, #progress { display: none !important; }
+  .in { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<div class="title-block">
+<p class="eyebrow">Projet Service Oriented Computing · 3ᵉ année ING GINF</p>
+<h1>Smart Healthcare</h1>
+<p class="lead">Plateforme d’hôpital connecté et de suivi de santé à domicile : quatre services, quatre protocoles, un seul client web.</p>
+<div class="proto-row">
+<p class="tag">SOAP</p>
+<p class="tag">REST</p>
+<p class="tag">GraphQL</p>
+<p class="tag">gRPC</p>
+</div>
+</div>
+<div class="meta">
+<p>Réalisé par : Aweb BAROUNI<br>Encadré par : Mme Abir CHAABANI</p>
+<p>Année universitaire 2026–2027</p>
+</div>
+<aside>≈ 30 s. Se présenter. « Notre projet est une plateforme d’hôpital connecté : nous avons fait cohabiter quatre services, chacun avec un protocole différent — SOAP, REST, GraphQL et gRPC — derrière une seule API Gateway et un seul client web. » Plan : le contexte, l’architecture, les 4 services, le workflow d’urgence, le déploiement, puis une démo.</aside>
+</section>
+
+<section id="contexte">
+<p class="eyebrow">Contexte</p>
+<h2>Un hôpital connecté, des systèmes qui ne parlent pas la même langue</h2>
+<div class="grid g3">
+<div class="card in" style="--i:1">
+<p class="big">SOAP</p>
+<h3>Systèmes legacy certifiés</h3>
+<p class="small">Dossier patient et assurance maladie (CNAM) : contrats stricts, données certifiées.</p>
+</div>
+<div class="card in" style="--i:2">
+<p class="big">REST · GraphQL</p>
+<h3>Patients et médecins</h3>
+<p class="small">Portail de rendez-vous en CRUD, et un tableau de bord médical sur mesure.</p>
+</div>
+<div class="card in" style="--i:3">
+<p class="big">gRPC</p>
+<h3>Objets connectés à domicile</h3>
+<p class="small">Capteurs cardiaques : flux continu de mesures, alertes en temps réel, faible latence.</p>
+</div>
+</div>
+<div class="why" style="margin-top:48px">
+<p><b>Objectif :</b> intégrer ces 4 services hétérogènes, les orchestrer dans un processus métier, et les exposer via une seule API Gateway et un seul client web.</p>
+</div>
+<aside>≈ 1 min. Le secteur de la santé se digitalise, mais les systèmes sont hétérogènes : de vieux systèmes certifiés (dossier patient, assurance), des applications modernes pour patients et médecins, et des capteurs IoT qui envoient des mesures en continu. Chaque besoin a son protocole : SOAP pour le legacy certifié, REST pour le CRUD, GraphQL pour des vues sur mesure, gRPC pour le temps réel. Notre objectif : faire travailler ces 4 services ensemble, derrière un point d’entrée unique.</aside>
+</section>
+
+<section id="architecture" data-transition="fade">
+<p class="eyebrow">Architecture microservices</p>
+<h2>7 microservices Spring Boot derrière une seule porte d’entrée</h2>
+<div class="arch">
+<div class="bar bar-client in" style="--i:0">
+<p class="label">Client web (HTML / JS)</p>
+<p>Surveillance · Tableau de bord · Rendez-vous · CNAM</p>
+</div>
+<div class="down"></div>
+<div class="bar bar-gw in" style="--i:1">
+<p class="label">API Gateway · Spring Cloud Gateway</p>
+<p class="mono">localhost:8888</p>
+</div>
+<div class="down"></div>
+<div class="svc-row">
+<div class="node in" style="--i:2"><p class="proto">SOAP</p><p class="nm">Dossier patient &amp; CNAM</p><p class="port">:8091</p></div>
+<div class="node in" style="--i:3"><p class="proto">REST</p><p class="nm">Portail &amp; rendez-vous</p><p class="port">:8092</p></div>
+<div class="node in" style="--i:4"><p class="proto">GRAPHQL</p><p class="nm">Tableau de bord médical</p><p class="port">:8093</p></div>
+<div class="node node-orch in" style="--i:5"><p class="proto">ORCHESTRATEUR</p><p class="nm">Workflow d’urgence</p><p class="port">:8094</p></div>
+<div class="node in" style="--i:6"><p class="proto">GRPC</p><p class="nm">Télémétrie &amp; alertes</p><p class="port">:9090</p></div>
+</div>
+<div class="iot-row">
+<p class="arch-note">L’orchestrateur appelle les 4 services. Le navigateur ne parle pas gRPC : c’est l’orchestrateur qui fait le pont.</p>
+<div class="iot in" style="--i:7"><p><b>Simulateur IoT</b><br>4 capteurs, P001 à P004</p></div>
+</div>
+</div>
+<aside>≈ 1 min 15. Lire de haut en bas. Le client web n’appelle QUE la Gateway (port 8888), qui route chaque chemin vers le bon service : /ws vers SOAP, /api/rendezvous vers REST, /graphql vers GraphQL, /api/workflows vers l’orchestrateur. En bas, les 4 services métier, chacun avec son protocole, plus l’orchestrateur qui implémente le processus métier. Le simulateur IoT est un client gRPC : 4 capteurs virtuels qui envoient une mesure toutes les 2 secondes. Tous en Java 17 / Spring Boot.</aside>
+</section>
+
+<section id="soap">
+<div class="svc">
+<div class="svc-left">
+<p class="eyebrow">Service 1 · SOAP</p>
+<h2>Dossier patient &amp; assurance CNAM</h2>
+<p class="lead">Système « legacy » certifié, décrit par un contrat WSDL.</p>
+<div class="facts">
+<p class="fact"><b>Technologie :</b> JAX-WS, approche Bottom-Up</p>
+<p class="fact"><b>Point d’accès :</b> :8091/ws/dossier?wsdl</p>
+<p class="fact"><b>Actes :</b> lettres-clés C, CS, V, K, URG, AMB</p>
+<p class="fact"><b>Taux CNAM :</b> 80 %, 100 % (APCI), 50 %</p>
+</div>
+<div class="why">
+<p><b>Pourquoi SOAP ?</b> Contrat typé et enveloppe XML normalisée : adapté aux échanges certifiés avec l’assurance maladie.</p>
+</div>
+</div>
+<div class="ops">
+<div class="op in" style="--i:1"><p class="name">verifierDroitsCNAM</p><p class="desc">Le patient est-il couvert pour cet acte, et à quel taux ?</p></div>
+<div class="op in" style="--i:2"><p class="name">emettreFeuilleDeSoins</p><p class="desc">Feuille de soins certifiée : part CNAM, part patient, signature.</p></div>
+<div class="op in" style="--i:3"><p class="name">consulterHistorique</p><p class="desc">Historique certifié des actes d’un patient.</p></div>
+<div class="op op-last in" style="--i:4"><p class="name">comparerGaranties</p><p class="desc">Compare le reste à charge du patient entre deux actes.</p></div>
+</div>
+</div>
+<aside>≈ 1 min. Ce service simule le système institutionnel : dossier patient et facturation à l’assurance. Nous nous sommes inspirés de la nomenclature officielle : actes cotés en lettres-clés (C = consultation à 45 TND, CS = spécialiste à 60, URG = urgence à 120, AMB = ambulance à 150), taux de remboursement 80 %, 100 % pour une affection lourde, 50 %. Exemple : P003 consulte un spécialiste (CS, 60 TND) avec un taux de 50 % → CNAM 30 TND, patient 30 TND, avec un numéro FS-2026-xxxx et une signature CERT-xxxx. Le WSDL est généré automatiquement à partir de la classe Java annotée @WebService.</aside>
+</section>
+
+<section id="rest">
+<div class="svc">
+<div class="svc-left">
+<p class="eyebrow">Service 2 · REST</p>
+<h2>Portail patient &amp; rendez-vous</h2>
+<p class="lead">Des ressources en CRUD, documentées en OpenAPI.</p>
+<div class="facts">
+<p class="fact"><b>Technologie :</b> Spring Boot, Spring Data JPA, H2</p>
+<p class="fact"><b>Point d’accès :</b> :8092/swagger-ui.html</p>
+<p class="fact"><b>Contrat :</b> openapi-rest-rdv.json</p>
+<p class="fact"><b>Codes HTTP :</b> 201 créé, 400 patient inconnu, 404</p>
+</div>
+<div class="why">
+<p><b>Pourquoi REST ?</b> Ressources simples et verbes HTTP standard : idéal pour un portail consommé par le navigateur.</p>
+</div>
+</div>
+<div class="ops">
+<div class="op in" style="--i:1"><p class="name">GET /api/creneaux?date=…</p><p class="desc">Créneaux libres de 8 h à 17 h, toutes les 30 minutes.</p></div>
+<div class="op in" style="--i:2"><p class="name">POST · PUT · DELETE /api/rendezvous</p><p class="desc">Prendre, modifier ou annuler un rendez-vous.</p></div>
+<div class="op in" style="--i:3"><p class="name">GET /api/patients/{id}/prescriptions</p><p class="desc">Historique des ordonnances du patient.</p></div>
+<div class="op in" style="--i:4"><p class="name">PUT /api/patients/{id}</p><p class="desc">Mise à jour du profil et des coordonnées.</p></div>
+<div class="op op-last in" style="--i:5"><p class="name">POST /api/rendezvous/urgence</p><p class="desc">Créneau au prochain quart d’heure + ambulance.</p></div>
+</div>
+</div>
+<aside>≈ 1 min. Le portail patient : consulter les créneaux disponibles, prendre, modifier, annuler un rendez-vous (CRUD complet), consulter ses ordonnances, mettre à jour son profil. Les données sont persistées avec JPA dans une base H2. La documentation est générée automatiquement en OpenAPI et testable dans Swagger UI. Le dernier endpoint, /urgence, est celui qu’utilise l’orchestrateur : il réserve le prochain créneau disponible au quart d’heure et déclenche l’ambulance si l’alerte est critique. Les erreurs renvoient des codes HTTP clairs : 400 pour un patient inconnu, 404 pour un rendez-vous introuvable.</aside>
+</section>
+
+<section id="graphql">
+<div class="svc">
+<div class="svc-left">
+<p class="eyebrow">Service 3 · GraphQL</p>
+<h2>Tableau de bord médical</h2>
+<p class="lead">Le médecin choisit exactement les champs qu’il veut, en une seule requête.</p>
+<div class="facts">
+<p class="fact"><b>Technologie :</b> Spring for GraphQL</p>
+<p class="fact"><b>Point d’accès :</b> :8093/graphiql</p>
+<p class="fact"><b>Contrat SDL :</b> dashboard-schema.graphqls</p>
+</div>
+<div class="why">
+<p><b>Pourquoi GraphQL ?</b> Profil, constantes, alertes et traitement en un seul appel, sans données inutiles.</p>
+</div>
+</div>
+<div class="ops">
+<div class="code in" style="--i:1">
+<p><span class="kw">query</span> {</p>
+<p class="i1">patient(id: "P001") {</p>
+<p class="i2">nom niveauRisque</p>
+<p class="i2">derniereConstante { frequenceCardiaque spo2 }</p>
+<p class="i2">alertes(derniers: 3) { type gravite }</p>
+<p class="i2">traitements { medicament posologie }</p>
+<p class="i1">}</p>
+<p>}</p>
+</div>
+<p class="code-cap">Une requête = un dossier consolidé, avec seulement les champs demandés.</p>
+<div class="op in" style="--i:2"><p class="name">patients(service, pathologie, niveauRisque)</p><p class="desc">Filtrage dynamique : tous les filtres sont optionnels.</p></div>
+<div class="op op-last in" style="--i:3"><p class="name">mutation creerIntervention</p><p class="desc">Fiche d’urgence créée par l’orchestrateur, visible tout de suite.</p></div>
+</div>
+</div>
+<aside>≈ 1 min. Le tableau de bord du médecin. Avec REST, il faudrait 4 appels (profil, constantes, alertes, traitements) et on recevrait des champs inutiles. Avec GraphQL, une seule requête, et le client choisit les champs. Les filtres (service, pathologie, niveau de risque) sont tous optionnels. L’historique de soins accepte un paramètre limit pour ne pas surcharger la bande passante. La mutation creerIntervention est appelée par l’orchestrateur à la fin du workflow : la fiche d’urgence apparaît immédiatement sur le tableau de bord.</aside>
+</section>
+
+<section id="grpc">
+<div class="svc">
+<div class="svc-left">
+<p class="eyebrow">Service 4 · gRPC</p>
+<h2>Télémétrie &amp; alertes temps réel</h2>
+<p class="lead">HTTP/2 et Protobuf binaire : rapide, avec du streaming dans les deux sens.</p>
+<div class="facts">
+<p class="fact"><b>Technologie :</b> grpc-java, Protobuf</p>
+<p class="fact"><b>Point d’accès :</b> localhost:9090</p>
+<p class="fact"><b>Contrat :</b> telemetrie.proto</p>
+<p class="fact"><b>Seuils :</b> FC &gt; 140 ou &lt; 40 bpm, SpO2 &lt; 90 %, chute, T &gt; 39,5 °C</p>
+</div>
+<div class="why">
+<p><b>Pourquoi gRPC ?</b> Des mesures toutes les 2 secondes et des alertes urgentes : il faut un flux continu à faible latence.</p>
+</div>
+</div>
+<div class="ops">
+<div class="op in" style="--i:1"><p class="name">EnvoyerMesures</p><p class="desc"><b>Client streaming</b> · le capteur IoT envoie ses mesures en continu.</p></div>
+<div class="op in" style="--i:2"><p class="name">SurveillerAlertes</p><p class="desc"><b>Server streaming</b> · l’orchestrateur reçoit chaque alerte en direct.</p></div>
+<div class="op op-last in" style="--i:3"><p class="name">DernieresMesures</p><p class="desc"><b>Unary</b> · la dernière mesure de chaque patient, pour le client web.</p></div>
+<div class="why in" style="--i:4; margin-top:40px; background:var(--coral-soft)">
+<p><b>Détection :</b> chaque mesure est comparée aux seuils ; une même alerte n’est renvoyée qu’après 60 s (anti-rebond).</p>
+</div>
+</div>
+</div>
+<aside>≈ 1 min 15. Le service le plus « temps réel ». Le simulateur IoT, c’est 4 capteurs virtuels (P001 à P004) qui envoient une mesure toutes les 2 secondes, en client streaming : un seul appel, un flux de messages. Le service compare chaque mesure aux seuils critiques : tachycardie au-dessus de 140, bradycardie sous 40, détresse respiratoire sous 90 % de SpO2, chute détectée par l’accéléromètre, fièvre au-dessus de 39,5. Quand un seuil est dépassé, l’alerte est poussée en server streaming à l’orchestrateur, qui est abonné. Un anti-rebond de 60 secondes évite d’envoyer 30 fois la même alerte. Nous utilisons donc 3 des 4 types d’appel gRPC.</aside>
+</section>
+
+<section id="workflow" data-transition="fade">
+<p class="eyebrow">Partie A · Orchestration</p>
+<h2>Workflow : prise en charge automatique d’une alerte</h2>
+<div class="steps">
+<div class="step in" style="--i:1"><p class="n">1</p><p class="p">GRPC</p><h3>Alerte reçue</h3><p class="small">Le capteur envoie FC = 165 bpm : tachycardie critique.</p></div>
+<div class="step in" style="--i:2"><p class="n">2</p><p class="p">SOAP</p><h3>Droits CNAM</h3><p class="small">Le patient est-il couvert ? À quel taux ?</p></div>
+<div class="step in" style="--i:3"><p class="n">3</p><p class="p">REST</p><h3>RDV d’urgence</h3><p class="small">Prochain quart d’heure, ambulance si critique.</p></div>
+<div class="step in" style="--i:4"><p class="n">4</p><p class="p">SOAP</p><h3>Feuille de soins</h3><p class="small">150 TND : CNAM 120, patient 30.</p></div>
+<div class="step in" style="--i:5"><p class="n">5</p><p class="p">GRAPHQL</p><h3>Fiche d’intervention</h3><p class="small">Affichée sur le tableau de bord, risque CRITIQUE.</p></div>
+</div>
+<div class="result in" style="--i:6">
+<p>Exemple réel · P001, Ahmed Ben Salah, couvert à 80 %</p>
+<p class="ok">5 étapes réussies en ≈ 30 ms</p>
+</div>
+<aside>≈ 1 min 30 — c’est le cœur du projet. L’orchestrateur modélise le processus métier. 1) Il est abonné en gRPC : il reçoit l’alerte critique. 2) Il appelle SOAP verifierDroitsCNAM pour valider la prise en charge. 3) Il appelle REST /rendezvous/urgence : un créneau au prochain quart d’heure, et une ambulance si la gravité est CRITIQUE. 4) Il appelle SOAP emettreFeuilleDeSoins avec l’acte AMB : 150 TND, dont 120 pris en charge par la CNAM à 80 % et 30 payés par le patient. 5) Il appelle la mutation GraphQL creerIntervention : la fiche apparaît sur le tableau de bord du médecin. Les chiffres sont ceux d’une vraie exécution. Cas particulier : P004, droits expirés : le workflow continue (on ne refuse pas une urgence), mais le patient paie 100 %. Le workflow se déclenche tout seul quand un capteur détecte une valeur critique, ou à la main depuis le client web.</aside>
+</section>
+
+<section id="gateway">
+<p class="eyebrow">Partie B · API Gateway &amp; client web</p>
+<h2>Un point d’entrée unique : localhost:8888</h2>
+<table class="tbl">
+<tr><th style="width:62%">Chemin demandé par le navigateur</th><th>Routé vers</th></tr>
+<tr><td>/ws/**</td><td>SOAP · dossier &amp; CNAM</td></tr>
+<tr><td>/api/patients · /api/rendezvous · /api/creneaux</td><td>REST · portail &amp; rendez-vous</td></tr>
+<tr><td>/graphql · /graphiql</td><td>GraphQL · tableau de bord</td></tr>
+<tr><td>/api/workflows · /api/telemetrie</td><td>Orchestrateur (pont vers gRPC)</td></tr>
+<tr><td>/</td><td>Client web (fichiers statiques)</td></tr>
+</table>
+<div class="grid g4" style="margin-top:40px">
+<div class="card tabc in" style="--i:1"><p class="proto">GRPC</p><h3>Surveillance</h3><p class="small">Constantes en direct et bouton « Simuler une alerte ».</p></div>
+<div class="card tabc in" style="--i:2"><p class="proto">GRAPHQL</p><h3>Tableau de bord</h3><p class="small">Filtres et dossier consolidé du patient.</p></div>
+<div class="card tabc in" style="--i:3"><p class="proto">REST</p><h3>Rendez-vous</h3><p class="small">Réserver, modifier le profil, voir les ordonnances.</p></div>
+<div class="card tabc in" style="--i:4"><p class="proto">SOAP</p><h3>Assurance CNAM</h3><p class="small">Droits, feuille de soins, et le XML SOAP affiché.</p></div>
+</div>
+<aside>≈ 1 min. La Gateway (Spring Cloud Gateway) est le seul point d’entrée : le navigateur ne connaît que localhost:8888, et la Gateway route chaque chemin vers le bon microservice. Avantage : un seul domaine, pas de problème de CORS, et on peut déplacer un service sans toucher au client. Le client web a un onglet par protocole. Le navigateur ne sait pas parler gRPC : l’onglet Surveillance passe par l’orchestrateur, qui fait le pont en appelant le service gRPC. L’onglet CNAM affiche la vraie requête et la vraie réponse SOAP en XML, ce qui est pratique pour la démo.</aside>
+</section>
+
+<section id="deploiement">
+<p class="eyebrow">Partie B · Déploiement &amp; documentation</p>
+<h2>Conteneurisé avec Docker, documenté par contrat</h2>
+<div class="grid g2">
+<div class="card in" style="--i:1">
+<h3>Un conteneur par microservice</h3>
+<ul class="list">
+<li>7 Dockerfiles, un par service</li>
+<li>docker-compose.yml lance toute la plateforme</li>
+<li>Les adresses des services passent par des variables d’environnement</li>
+<li>Sans Docker : start-local.ps1 et stop-local.ps1</li>
+</ul>
+<p class="cmd">docker compose up --build -d --wait</p>
+</div>
+<div class="ops in" style="--i:2">
+<div class="op"><p class="name">DossierPatientService.wsdl</p><p class="desc">SOAP · généré depuis la classe Java annotée</p></div>
+<div class="op"><p class="name">openapi-rest-rdv.json</p><p class="desc">REST · OpenAPI, testable dans Swagger UI</p></div>
+<div class="op"><p class="name">dashboard-schema.graphqls</p><p class="desc">GraphQL · schéma SDL, testable dans GraphiQL</p></div>
+<div class="op op-last"><p class="name">telemetrie.proto</p><p class="desc">gRPC · contrat Protobuf, testable dans BloomRPC</p></div>
+</div>
+</div>
+<aside>≈ 1 min. Chaque microservice a son Dockerfile, et un docker-compose.yml lance les 7 conteneurs d’une seule commande. Les adresses entre services (par exemple l’URL SOAP utilisée par l’orchestrateur) sont injectées par variables d’environnement : localhost en local, le nom du conteneur dans Docker. Pour développer sans Docker, un script PowerShell compile et lance tout. La documentation technique demandée est dans le dossier docs : WSDL pour SOAP, OpenAPI pour REST, SDL pour GraphQL et .proto pour gRPC. Chaque contrat est aussi testable avec son outil.</aside>
+</section>
+
+<section id="demo" class="dark" data-transition="fade">
+<p class="eyebrow">Démonstration · 3 minutes</p>
+<h2>Une alerte, de bout en bout</h2>
+<div class="demo-list">
+<div class="drow in" style="--i:1"><p class="k">1</p><p class="w">Surveillance</p><p class="d">Les constantes des 4 patients arrivent en direct (gRPC).</p><p class="t">0:30</p></div>
+<div class="drow in" style="--i:2"><p class="k">2</p><p class="w">Simuler une alerte</p><p class="d">P001, tachycardie : les 5 étapes passent au vert.</p><p class="t">1:00</p></div>
+<div class="drow in" style="--i:3"><p class="k">3</p><p class="w">Droits expirés</p><p class="d">P004 : pas couvert par la CNAM, le patient paie 100 %.</p><p class="t">0:30</p></div>
+<div class="drow in" style="--i:4"><p class="k">4</p><p class="w">Tableau de bord</p><p class="d">La fiche d’intervention apparaît (GraphQL).</p><p class="t">0:30</p></div>
+<div class="drow drow-last in" style="--i:5"><p class="k">5</p><p class="w">Capteur BloomRPC</p><p class="d">FC = 165 pour P003 : le workflow se lance tout seul.</p><p class="t">0:30</p></div>
+</div>
+<aside>≈ 3 min. Avant la soutenance : lancer docker compose up -d --wait (ou start-local.ps1), ouvrir http://localhost:8888, ouvrir BloomRPC avec docs/telemetrie.proto importé sur localhost:9090. 1) Onglet Surveillance : montrer que les valeurs bougent toutes les 2 s. 2) Choisir P001 / TACHYCARDIE, cliquer « Simuler une alerte » : commenter les 5 étapes. 3) Recommencer avec P004 : étape SOAP « droits expirés », part patient = 100 %. 4) Onglet Tableau de bord : cliquer P001, la fiche d’intervention est là, risque CRITIQUE. 5) BloomRPC, EnvoyerMesures : Push Data avec {"patientId":"P003","frequenceCardiaque":165,"spo2":96,"temperature":37.0}, puis Commit Stream → revenir à l’onglet Surveillance : un nouveau workflow de source gRPC est apparu, sans aucun clic. Plan B si la démo plante : montrer les captures d’écran ou le JSON de http://localhost:8888/api/workflows.</aside>
+</section>
+
+<section id="bilan">
+<p class="eyebrow">Bilan</p>
+<h2>Le bon protocole au bon endroit</h2>
+<table class="tbl" style="margin-top:40px">
+<tr><th style="width:18%">Protocole</th><th style="width:40%">Son point fort</th><th>Notre usage</th></tr>
+<tr><td>SOAP</td><td>Contrat strict, XML normalisé</td><td>Droits CNAM, feuilles de soins certifiées</td></tr>
+<tr><td>REST</td><td>Simple, verbes HTTP, cacheable</td><td>Portail patient, rendez-vous en CRUD</td></tr>
+<tr><td>GraphQL</td><td>Le client choisit ses champs</td><td>Tableau de bord médical consolidé</td></tr>
+<tr><td>gRPC</td><td>Binaire, HTTP/2, streaming</td><td>Mesures IoT et alertes temps réel</td></tr>
+</table>
+<p class="eyebrow" style="margin-top:56px">Perspectives</p>
+<div class="grid g3" style="margin-top:20px">
+<div class="card tabc in" style="--i:1"><h3>Sécurité</h3><p class="small">Authentification JWT sur la Gateway, TLS entre services.</p></div>
+<div class="card tabc in" style="--i:2"><h3>Persistance</h3><p class="small">Une vraie base de données à la place des données en mémoire.</p></div>
+<div class="card tabc in" style="--i:3"><h3>Résilience</h3><p class="small">Kubernetes, et des reprises automatiques si un service tombe.</p></div>
+</div>
+<aside>≈ 1 min. Ce que nous retenons : il n’y a pas de « meilleur » protocole, chacun a sa place. SOAP pour le legacy certifié, REST pour le CRUD simple, GraphQL quand le client a besoin d’une vue sur mesure, gRPC pour le temps réel. Toute la difficulté est de les faire travailler ensemble : c’est le rôle de l’orchestrateur et de la Gateway. Pour aller plus loin : sécuriser la Gateway (JWT) et les échanges (TLS), remplacer les données en mémoire par une vraie base, et déployer sur Kubernetes avec des reprises automatiques.</aside>
+</section>
+
+<section id="merci" class="dark merci">
+<p class="eyebrow">Smart Healthcare</p>
+<h1 style="margin-top:24px">Merci !</h1>
+<p class="lead" style="margin-top:32px">Des questions ?</p>
+<div class="proto-row" style="display:flex; gap:16px; margin-top:64px">
+<p class="tag">SOAP</p>
+<p class="tag">REST</p>
+<p class="tag">GraphQL</p>
+<p class="tag">gRPC</p>
+</div>
+<aside>≈ 15 s, puis questions. Questions probables : « Pourquoi un orchestrateur et pas une chorégraphie ? » → un seul endroit qui porte le processus métier, plus simple à suivre et à tracer. « Que se passe-t-il si un service est en panne ? » → le workflow s’arrête et passe en statut ECHEC ; l’étape qui a échoué est affichée en rouge avec son erreur, et les étapes déjà faites restent visibles. « Pourquoi le navigateur ne parle pas gRPC ? » → gRPC utilise HTTP/2 avec des trames binaires que le navigateur ne peut pas piloter directement ; il faudrait gRPC-Web, donc on passe par l’orchestrateur.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar">
+  <span id="count"></span>
+  <span>← → ou espace : naviguer · N : notes · F : plein écran
+    <button id="bn">Notes</button><button id="bf">Plein écran</button></span>
+</div>
+<script>
+const slides = [...document.querySelectorAll('#stage > section')];
+const stage = document.getElementById('stage');
+const notes = document.getElementById('notes');
+let i = Math.max(0, slides.findIndex(s => '#' + s.id === location.hash));
+
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${k}) translate(-50%, -50%)`;
+}
+function show(n) {
+  i = Math.min(slides.length - 1, Math.max(0, n));
+  slides.forEach((s, j) => s.classList.toggle('active', j === i));
+  const a = slides[i].querySelector('aside');
+  notes.textContent = a ? a.textContent : '';
+  document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+  document.getElementById('progress').style.width = `${(i + 1) / slides.length * 100}%`;
+  history.replaceState(null, '', '#' + slides[i].id);
+}
+const toggleNotes = () => notes.classList.toggle('show');
+const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key.toLowerCase() === 'n') toggleNotes();
+  else if (e.key.toLowerCase() === 'f') toggleFs();
+});
+stage.addEventListener('click', e => show(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+document.getElementById('bn').onclick = toggleNotes;
+document.getElementById('bf').onclick = toggleFs;
+addEventListener('resize', fit);
+fit(); show(i);
+</script>
+</body>
+</html>
